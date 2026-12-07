@@ -1,10 +1,16 @@
 """Compute KPIs with SQL and store them in ClickHouse (kpi_* tables)."""
 import time
+from dotenv import load_dotenv
+import os
 
 import clickhouse_connect
 
+load_dotenv()
 client = clickhouse_connect.get_client(
-    host="localhost", port=8123, username="admin", password="admin123"
+    os.getenv("CLICKHOUSE_HOST"),
+    os.getenv("CLICKHOUSE_PORT"),
+    os.getenv("CLICKHOUSE_USER"),
+    os.getenv("CLICKHOUSE_PASSWORD")
 )
 
 # name -> (sorting key, query)
