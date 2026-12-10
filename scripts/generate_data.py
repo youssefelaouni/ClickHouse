@@ -1,33 +1,45 @@
-"""Generate a synthetic e-commerce event log (data/events.csv)."""
+"""Step 1: create fake shop events and save them in data/events.csv.
+
+Run:  python scripts/generate_data.py 500000
+"""
 import os
 import sys
 
 import numpy as np
 import pandas as pd
 
-N = int(sys.argv[1]) if len(sys.argv) > 1 else 500_000
-rng = np.random.default_rng(42)
+# How many events to create (500 000 if no number is given)
+if len(sys.argv) > 1:
+    n_events = int(sys.argv[1])
+else:
+    n_events = 500_000
 
+random = np.random.default_rng(42)  # fixed seed = same data every run
+
+# 1. A catalogue of 2000 products, each with a category and a price
 categories = ["electronics", "fashion", "home", "beauty", "sports", "books"]
-countries = ["MA", "FR", "ES", "US", "DE", "CA"]
-n_products = 2000
-product_category = rng.choice(categories, n_products)
-product_price = rng.uniform(5, 500, n_products).round(2)
+product_category = random.choice(categories, 2000)
+product_price = random.uniform(5, 500, 2000).round(2)
 
-product_id = rng.integers(0, n_products, N)
-start = pd.Timestamp("2026-01-01")
-seconds = rng.integers(0, 90 * 24 * 3600, N)
+# 2. The events: who did what, on which product, when
+product = random.integers(0, 2000, n_events)
+seconds = random.integers(0, 90 * 24 * 3600, n_events)  # within 90 days
+user = random.integers(1, 20001, n_events)
+event_type = random.choice(["view", "cart", "purchase"], n_events,
+                           p=[0.80, 0.15, 0.05])
+country = random.choice(["MA", "FR", "ES", "US", "DE", "CA"], n_events)
 
-df = pd.DataFrame({
-    "event_time": start + pd.to_timedelta(seconds, unit="s"),
-    "user_id": rng.integers(1, 20001, N),
-    "product_id": product_id,
-    "category": product_category[product_id],
-    "price": product_price[product_id],
-    "event_type": rng.choice(["view", "cart", "purchase"], N, p=[0.80, 0.15, 0.05]),
-    "country": rng.choice(countries, N),
-})
+events = pd.DataFrame()
+events["event_time"] = pd.Timestamp("2026-01-01") + pd.to_timedelta(seconds, unit="s")
+events["user_id"] = user
+events["product_id"] = product
+events["category"] = product_category[product]
+events["price"] = product_price[product]
+events["event_type"] = event_type
+events["country"] = country
 
+# 3. Save, sorted by time
+events = events.sort_values("event_time")
 os.makedirs("data", exist_ok=True)
-df.sort_values("event_time").to_csv("data/events.csv", index=False)
-print(f"{N} events written to data/events.csv")
+events.to_csv("data/events.csv", index=False)
+print(n_events, "events written to data/events.csv")
