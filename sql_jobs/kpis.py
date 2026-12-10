@@ -2,12 +2,18 @@
 
 Run:  python sql_jobs/kpis.py
 """
+import os
 import time
 
 import clickhouse_connect
+from dotenv import load_dotenv
 
-client = clickhouse_connect.get_client(host="localhost", port=8123,
-                                       username="admin", password="admin123")
+# Read the connection settings from the .env file (see .env.example)
+load_dotenv()
+client = clickhouse_connect.get_client(host=os.getenv("CLICKHOUSE_HOST"),
+                                       port=int(os.getenv("CLICKHOUSE_PORT")),
+                                       username=os.getenv("CLICKHOUSE_USER"),
+                                       password=os.getenv("CLICKHOUSE_PASSWORD"))
 
 
 def save_kpi(table, order_by, sql):
