@@ -22,18 +22,20 @@ cd ClickHouse
 python -m venv .venv
 source .venv/Scripts/activate   # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-sh scripts/run_all.sh 500000
-streamlit run dashboard/app.py
+python run_all.py 500000
 ```
 
-The dashboard opens at http://localhost:8501.
+`run_all.py` starts ClickHouse, runs every step, then opens the dashboard at
+http://localhost:8501. Press Ctrl+C to stop the dashboard, and
+`docker compose down` to stop ClickHouse.
 
 ## Project structure
 - `docker-compose.yml`: starts ClickHouse
 - `scripts/generate_data.py`: generates `data/events.csv`
 - `scripts/ingest.py`: creates the table and loads the CSV
 - `scripts/queries.py`: aggregations, projection, benchmark
-- `scripts/run_all.sh`: runs the whole pipeline
+- `run_all.py`: runs the whole project, dashboard included
+- `scripts/run_all.sh`: runs the pipeline without the dashboard (Git Bash)
 - `sql_jobs/kpis.py`: computes the KPI tables with SQL
 - `sql_jobs/compare.py`: ClickHouse vs pandas timing
 - `dashboard/app.py`: Streamlit dashboard
